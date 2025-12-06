@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Gerenciamento de Produtos</title>
+</head>
+<body>
+
+    <h1>Lista de Produtos</h1>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nome</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>101</td>
+                <td>Mouse Gamer</td>
+                <td>
+                    <button onclick="excluirProduto(101)">Excluir</button>
+                </td>
+            </tr>
+            <tr>
+                <td>102</td>
+                <td>Teclado Mecânico</td>
+                <td>
+                    <button onclick="excluirProduto(102)">Excluir</button>
+                </td>
+            </tr>
+            </tbody>
+    </table>
+
+    <script>
+        async function excluirProduto(id) {
+            const dadosExclusao = { id: id };
+            const urlDestino = '/api/produtos/excluir'; // <<< MUITO IMPORTANTE: Mude esta URL!
+
+            try {
+                const response = await fetch(urlDestino, {
+                    method: 'POST',
+                    body: JSON.stringify(dadosExclusao), 
+                    headers: { 
+                        'Content-Type': 'application/json', 
+                        'X-Requested-With': 'XMLHttpRequest' 
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`Erro HTTP! Status: ${response.status}`);
+                }
+                                
+                const data = await response.json(); 
+                
+                if (data.success) {
+                    alert('Produto excluído com sucesso!');
+                    location.reload(); 
+                } else {
+                    const mensagemErro = data.message || 'Falha desconhecida na exclusão.';
+                    alert(`Erro ao excluir: ${mensagemErro}`);
+                    console.error(mensagemErro, data);
+                }
+
+            } catch (error) {
+                console.error('Erro geral ao tentar excluir o produto:', error);
+                alert('Ocorreu um erro de comunicação. Tente novamente.');
+            }
+        }
+    </script>
+</body>
+</html>

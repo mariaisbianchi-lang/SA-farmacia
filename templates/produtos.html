@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Produtos em Destaque{% endblock %}
+
+{% block conteudo %}
+
+<div class="produtos-header">
+    {% if categoria_atual %}
+        <h1>Produtos: <span class="categoria-destaque">{{ categoria_atual }}</span></h1>
+        <a href="{{ url_for('produtos') }}" class="btn-limpar-filtro">
+            <i class="fas fa-times-circle"></i> Limpar Filtro
+        </a>
+    {% else %}
+        <h1>Todos os Nossos Produtos</h1>
+    {% endif %}
+</div>
+
+{% if not produtos %}
+    <p class="alerta-vazio">Não há produtos disponíveis nesta categoria.</p>
+{% endif %}
+
+<div class="produtos-grid">
+    {% for produto in produtos %}
+        <div class="produto-card-detalhe">
+            <h2 class="produto-nome">{{ produto.nome }}</h2>
+            <p class="produto-categoria-label">Categoria: <strong>{{ produto.categoria }}</strong></p>
+            <p class="produto-validade">Validade: {{ produto.validade }}</p>
+            
+            <hr class="card-divisor">
+            
+            <p class="produto-preco">R$ {{ "%.2f"|format(produto.preco) }}</p>
+            
+            <form action="{{ url_for('adicionar_ao_carrinho', id_produto=produto.id) }}" method="post">
+                <button type="submit" class="btn-adicionar-carrinho">
+                    <i class="fas fa-cart-plus"></i> Adicionar ao Carrinho
+                </button>
+            </form>
+            {% if 'usuario' in session and session['usuario']['tipo'] == 'admin' %}
+            <button class="action-button delete-button" onclick='excluirProduto("{{produto.id}}")'>
+                <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                </svg>
+                Excluir Produto
+            </button>
+        {% endif %}
+        </div>
+
+       
+
+    {% endfor %}
+</div>
+
+
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block titulo %}Novo Produto{% endblock %}
+
+{% block conteudo %}
+    <div class="form-container" style="max-width: 600px; margin: 50px auto; padding: 30px; background: var(--cor-card-fundo); border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+        <h1 style="text-align: center; color: var(--cor-primaria); margin-bottom: 30px;">Cadastrar Novo Produto</h1>
+
+        <form method="POST" action="{{ url_for('novo_produto') }}">
+            <div style="margin-bottom: 20px;">
+                <label for="nome" style="display: block; margin-bottom: 5px; font-weight: bold;">Nome do Produto:</label>
+                <input type="text" id="nome" name="nome" required style="width: 100%; padding: 10px; border: 1px solid var(--cor-borda-suave); border-radius: 5px;">
+            </div>
+            <div style="margin-bottom: 20px;">
+                <label for="preco" style="display: block; margin-bottom: 5px; font-weight: bold;">Preço (R$):</label>
+                <input type="number" step="0.01" id="preco" name="preco" required style="width: 100%; padding: 10px; border: 1px solid var(--cor-borda-suave); border-radius: 5px;">
+            </div>
+            <div style="margin-bottom: 20px;">
+                <label for="validade" style="display: block; margin-bottom: 5px; font-weight: bold;">Data de Validade:</label>
+                <input type="date" id="validade" name="validade" required style="width: 100%; padding: 10px; border: 1px solid var(--cor-borda-suave); border-radius: 5px;">
+            </div>
+            <div style="margin-bottom: 20px;">
+                <label for="categoria" style="display: block; margin-bottom: 5px; font-weight: bold;">Categoria:</label>
+                <select id="categoria" name="categoria" required style="width: 100%; padding: 10px; border: 1px solid var(--cor-borda-suave); border-radius: 5px;">
+                    <option value="Remédios">Remédios</option>
+                    <option value="Higiene">Higiene</option>
+                    <option value="Beleza">Beleza</option>
+                    <option value="Vitaminas">Vitaminas</option>
+                    <option value="Infantil">Infantil</option>
+                    <option value="Primeiro-Socorros">Primeiro-Socorros</option>
+    
+                </select>
+            </div>
+            <button type="submit" style="width: 100%; padding: 12px; background: var(--cor-primaria); color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; transition: 0.3s;">Salvar Produto</button>
+        </form>
+    </div>
+{% endblock %}

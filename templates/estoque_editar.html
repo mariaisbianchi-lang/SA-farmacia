@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block titulo %}
+    {% if produto %}Editar Produto: {{ produto.nome }}{% else %}Novo Produto{% endif %}
+{% endblock %}
+
+{% block conteudo %}
+<div class="form-container-estoque">
+    <div class="form-header">
+        <h1 class="admin-titulo">
+            {% if produto %}<i class="fas fa-edit"></i> Editar Produto{% else %}<i class="fas fa-plus-circle"></i> Adicionar Novo Produto{% endif %}
+        </h1>
+        <p class="subtitulo">
+            {% if produto %}Atualize as informações de {{ produto.nome }}.{% else %}Preencha os dados do novo item para o estoque.{% endif %}
+        </p>
+    </div>
+
+    <form 
+        action="{% if produto %}{{ url_for('estoque_editar', id_produto=produto.id) }}{% else %}{{ url_for('estoque_novo') }}{% endif %}" 
+        method="POST" 
+        class="form-admin"
+    >
+
+        <div class="form-grupo">
+            <label for="nome">Nome do Produto:</label>
+            <input type="text" id="nome" name="nome" value="{{ produto.nome if produto else '' }}" required>
+        </div>
+
+        <div class="form-linha">
+            <div class="form-grupo">
+                <label for="preco">Preço (R$):</label>
+                <input type="number" id="preco" name="preco" step="0.01" value="{{ '%.2f'|format(produto.preco) if produto else '' }}" required>
+            </div>
+            
+            <div class="form-grupo">
+                <label for="quantidade">Quantidade em Estoque:</label>
+                <input type="number" id="quantidade" name="quantidade" min="0" value="{{ produto.quantidade_estoque if produto else 0 }}" required>
+            </div>
+        </div>
+
+        <div class="form-linha">
+            <div class="form-grupo">
+                <label for="categoria">Categoria:</label>
+                <select id="categoria" name="categoria" required>
+                    <option value="">Selecione a Categoria</option>
+                    {% for cat in categorias %}
+                        <option value="{{ cat }}" {% if produto and produto.categoria == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-grupo">
+                <label for="validade">Validade:</label>
+                <input type="date" id="validade" name="validade" value="{{ produto.validade if produto else '' }}" required>
+            </div>
+        </div>
+
+        <div class="form-acoes">
+            <button type="submit" class="btn-submit">
+                <i class="fas fa-save"></i> {% if produto %}Atualizar Produto{% else %}Salvar Novo Produto{% endif %}
+            </button>
+            <a href="{{ url_for('estoque') }}" class="btn-cancelar">
+                <i class="fas fa-times-circle"></i> Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

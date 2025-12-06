@@ -1,0 +1,37 @@
+{% if itens %}
+    <div class="sidebar-titulo">
+        <h3>🛒 Seu Carrinho</h3>
+    </div>
+    
+    <div class="sidebar-lista-itens">
+        {% for item in itens %}
+        <div class="item-sidebar">
+            <div class="item-info">
+                <span class="item-nome">{{ item.nome }}</span>
+                <span class="item-detalhe">{{ item.quantidade }}x R$ {{ "%.2f"|format(item.preco) }}</span>
+            </div>
+            <div class="item-subtotal">
+                R$ {{ "%.2f"|format(item.preco * item.quantidade) }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="sidebar-total">
+        <span>Total:</span>
+        <span class="valor-total">R$ {{ "%.2f"|format(total_geral) }}</span>
+    </div>
+
+    <div class="sidebar-acoes">
+        <a href="{{ url_for('carrinho') }}" class="btn-sidebar-carrinho">
+            Ir para o Carrinho <i class="fas fa-arrow-right"></i>
+        </a>
+    </div>
+
+{% else %}
+    <div class="sidebar-vazio">
+        <i class="fas fa-box-open"></i>
+        <p>Seu carrinho está vazio.</p>
+        <a href="{{ url_for('produtos') }}">Ver Produtos</a>
+    </div>
+{% endif %}

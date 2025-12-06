@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block titulo %}Login{% endblock %}
+
+{% block conteudo %}
+    <div class="form-container" style="max-width: 400px; margin: 50px auto; padding: 30px; background: var(--cor-card-fundo); border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+        <h1 style="text-align: center; color: var(--cor-primaria); margin-bottom: 30px;">Acessar Minha Conta</h1>
+
+        {% if erro %}
+            <p style="color: var(--cor-preco); text-align: center; margin-bottom: 15px;">{{ erro }}</p>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('login') }}">
+            <div style="margin-bottom: 20px;">
+                <label for="email" style="display: block; margin-bottom: 5px; font-weight: bold;">E-mail:</label>
+                <input type="email" id="email" name="email" required style="width: 100%; padding: 10px; border: 1px solid var(--cor-borda-suave); border-radius: 5px;">
+            </div>
+            <div style="margin-bottom: 20px;">
+                <label for="senha" style="display: block; margin-bottom: 5px; font-weight: bold;">Senha:</label>
+                <input type="password" id="senha" name="senha" required style="width: 100%; padding: 10px; border: 1px solid var(--cor-borda-suave); border-radius: 5px;">
+            </div>
+            <button type="submit" style="width: 100%; padding: 12px; background: var(--cor-primaria); color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; transition: 0.3s;">Entrar</button>
+        </form>
+
+        <p style="text-align: center; margin-top: 20px;">
+            Não tem conta? <a href="{{ url_for('cadastro') }}" style="color:black var(--cor-destaque-claro); text-decoration: none; font-weight: bold;">Cadastre-se aqui</a>
+        </p>
+    </div>
+{% endblock %}

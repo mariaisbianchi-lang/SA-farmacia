@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block titulo %}Finalizar Compra - Checkout{% endblock %}
+
+{% block conteudo %}
+    <div class="controlados-container">
+        <h1 class="controlados-titulo" style="color: var(--cor-primaria); text-align: center;">
+            <i class="fas fa-lock"></i> Finalizar Compra
+        </h1>
+
+        <form method="POST" action="{{ url_for('finalizar_compra') }}">
+            <div class="aviso-card">
+                
+                <h2 style="color: var(--cor-texto-principal); border-bottom: 2px solid var(--cor-borda-suave); padding-bottom: 10px; margin-bottom: 20px;"><i class="fas fa-clipboard-check"></i> Itens no Pedido ({{ itens|length }} produtos)</h2>
+                
+                <ul style="list-style: none; padding: 0;">
+                    {% for item in itens %}
+                        <li style="padding: 8px 0; border-bottom: 1px dotted #eee;">
+                            {{ item.quantidade }}x {{ item.nome }} 
+                            <span style="float: right; font-weight: bold;">R$ {{ "%.2f"|format(item.preco * item.quantidade) }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+
+                <h2 style="color: var(--cor-texto-principal); border-bottom: 2px solid var(--cor-borda-suave); padding: 20px 0 10px; margin-top: 30px; margin-bottom: 20px;"><i class="fas fa-map-marked-alt"></i> Endereço de Entrega</h2>
+                <div style="display: flex; gap: 20px; margin-bottom: 15px;">
+                    <input type="text" name="endereco_entrega" placeholder="Rua, Avenida, Bairro, Cidade, Estado" required 
+                           style="flex-grow: 3; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+                    <input type="text" name="numero_entrega" placeholder="Nº" required 
+                           style="flex-grow: 1; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+                </div>
+                <input type="text" name="complemento" placeholder="Complemento (Ex: Apartamento 101, Bloco B)" 
+                       style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; margin-bottom: 20px;">
+
+                <h2 style="color: var(--cor-texto-principal); border-bottom: 2px solid var(--cor-borda-suave); padding: 20px 0 10px; margin-top: 30px; margin-bottom: 20px;"><i class="far fa-credit-card"></i> Forma de Pagamento</h2>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <label>
+                        <input type="radio" name="forma_pagamento" value="Pix" required>
+                        Pix (Pagamento instantâneo)
+                    </label>
+                    <label>
+                        <input type="radio" name="forma_pagamento" value="Cartao_Credito" required>
+                        Cartão de Crédito
+                    </label>
+                    <label>
+                        <input type="radio" name="forma_pagamento" value="Boleto" required>
+                        Boleto Bancário
+                    </label>
+                </div>
+
+                <div style="text-align: right; margin-top: 30px; font-size: 1.8em; font-weight: bold; padding-top: 15px; border-top: 1px dashed #ccc;">
+                    Total Geral: <span style="color: var(--cor-preco);">R$ {{ "%.2f"|format(total_geral) }}</span>
+                </div>
+
+            </div> <div style="text-align: center; margin-top: 40px;">
+                <button type="submit" class="btn-voltar-produtos" 
+                        style="background: var(--cor-preco); border: none; cursor: pointer; padding: 12px 25px; border-radius: 5px; color: white; font-weight: bold; font-size: 1.1em; margin-right: 20px;">
+                    Confirmar e Pagar
+                </button>
+                
+                <a href="{{ url_for('carrinho') }}" class="btn-voltar-produtos" 
+                   style="background: #6c757d; color: white; padding: 12px 25px; border-radius: 5px; text-decoration: none; font-weight: bold; display: inline-block;">
+                    <i class="fas fa-arrow-left"></i> Voltar para o Carrinho
+                </a>
+            </div>
+        </form>
+        </div>
+{% endblock %}

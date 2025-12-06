@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block titulo %}Gerenciamento de Estoque{% endblock %}
+
+{% block conteudo %}
+<div class="estoque-container">
+    <div class="estoque-header">
+        <h1 class="admin-titulo"><i class="fas fa-warehouse"></i> Controle de Estoque</h1>
+        <a href="{{ url_for('estoque_novo') }}" class="btn-adicionar">
+            <i class="fas fa-plus-circle"></i> Adicionar Novo Produto
+        </a>
+    </div>
+
+    <p class="estoque-total">Total de Produtos Cadastrados: <strong>{{ produtos|length }}</strong></p>
+
+    <div class="tabela-responsiva">
+        <table class="tabela-estoque">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nome</th>
+                    <th>Preço (R$)</th>
+                    <th>Categoria</th>
+                    <th class="coluna-estoque">Estoque</th>
+                    <th>Validade</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for produto in produtos %}
+                <tr class="{% if produto.quantidade_estoque < 10 %}alerta-baixo{% endif %}">
+                    <td>{{ produto.id }}</td>
+                    <td>{{ produto.nome }}</td>
+                    <td>{{ "%.2f"|format(produto.preco) }}</td>
+                    <td>{{ produto.categoria }}</td>
+                    <td class="coluna-estoque">
+                        <strong>
+                            {% if produto.quantidade_estoque <= 0 %}
+                                <span class="estoque-esgotado">ESGOTADO</span>
+                            {% else %}
+                                {{ produto.quantidade_estoque }}
+                            {% endif %}
+                        </strong>
+                    </td>
+                    <td>{{ produto.validade }}</td>
+                    <td class="acoes-coluna">
+                        <a href="{{ url_for('estoque_editar', id_produto=produto.id) }}" class="btn-acao editar-btn" title="Editar Produto">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <form action="{{ url_for('estoque_deletar', id_produto=produto.id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Tem certeza que deseja deletar o produto {{ produto.nome }}? Esta ação é irreversível.');">
+                            <button type="submit" class="btn-acao deletar-btn" title="Deletar Produto">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

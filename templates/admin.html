@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block titulo %}Admin{% endblock %}
+
+{% block conteudo %}
+    <h1 style="color: var(--cor-primaria); margin-bottom: 30px;">Painel de Administração</h1>
+
+    <div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+        <div class="stat-card" style="background: rgb(255, 255, 255); padding: 25px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); border-left: 5px solid var(--cor-primaria);">
+            <h3 style="margin-bottom: 10px; color: #555;">Total de Produtos</h3>
+            <p style="font-size: 2.5em; font-weight: bold;">{{ total_produtos }}</p>
+        </div>
+        <div class="stat-card" style="background: white; padding: 25px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); border-left: 5px solid var(--cor-destaque-claro);">
+            <h3 style="margin-bottom: 10px; color: #555;">Clientes Cadastrados</h3>
+            <p style="font-size: 2.5em; font-weight: bold;">{{ total_clientes }}</p>
+        </div>
+        </div>
+
+    <h2 style="margin-top: 40px; margin-bottom: 20px;">Ações Rápidas</h2>
+    <div class="admin-actions" style="display: flex; gap: 20px; flex-wrap: wrap;">
+        <a href="{{ url_for('novo_produto') }}" class="admin-btn" style="padding: 15px 30px; background: var(--cor-primaria); color: white; text-decoration: none; border-radius: 8px; font-weight: bold; transition: 0.3s;">
+            <i class="fas fa-plus"></i> Adicionar Novo Produto
+        </a>
+        <a href="{{ url_for('produtos') }}" class="admin-btn" style="padding: 15px 30px; background: var(--cor-secundaria); color: white; text-decoration: none; border-radius: 8px; font-weight: bold; transition: 0.3s;">
+            <i class="fas fa-list"></i> Gerenciar Produtos
+        </a>
+        </div>
+
+{% endblock %}

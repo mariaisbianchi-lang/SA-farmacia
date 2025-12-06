@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block titulo %}Meu Carrinho{% endblock %}
+
+{% block conteudo %}
+    <div class="controlados-container">
+        <h1 class="controlados-titulo" style="color: var(--cor-primaria); text-align: center;">
+            <i class="fas fa-shopping-cart"></i> Seu Carrinho de Compras
+        </h1>
+
+        {% if itens %}
+            <div class="aviso-card">
+                
+                <h2 style="color: var(--cor-texto-principal); border-bottom: 2px solid var(--cor-borda-suave); padding-bottom: 10px; margin-bottom: 20px;"><i class="fas fa-clipboard-list"></i> Resumo do Pedido</h2>
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="background: var(--cor-borda-suave);">
+                            <th style="padding: 15px; text-align: left;">Produto</th>
+                            <th style="padding: 15px;">Preço Unitário</th>
+                            <th style="padding: 15px;">Quantidade</th>
+                            <th style="padding: 15px;">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in itens %}
+                        <tr>
+                            <td style="padding: 15px; border-bottom: 1px solid var(--cor-borda-suave);">{{ item.nome }}</td>
+                            <td style="padding: 15px; border-bottom: 1px solid var(--cor-borda-suave); text-align: center;">R$ {{ "%.2f"|format(item.preco) }}</td>
+                            <td style="padding: 15px; border-bottom: 1px solid var(--cor-borda-suave); text-align: center;">{{ item.quantidade }}</td>
+                            <td style="padding: 15px; border-bottom: 1px solid var(--cor-borda-suave); text-align: center; font-weight: bold;">R$ {{ "%.2f"|format(item.preco * item.quantidade) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <div style="text-align: right; margin-top: 30px; font-size: 1.8em; font-weight: bold; padding-top: 15px; border-top: 1px dashed #ccc;">
+                    Total Geral: <span style="color: var(--cor-preco);">R$ {{ "%.2f"|format(total_geral) }}</span>
+                </div>
+
+            </div> <div style="text-align: center; margin-top: 40px;">
+                <a href="{{ url_for('checkout') }}" class="btn-voltar-produtos" 
+                        style="background: var(--cor-preco); border: none; cursor: pointer; padding: 12px 25px; border-radius: 5px; color: white; font-weight: bold; font-size: 1.1em; margin-right: 20px; text-decoration: none; display: inline-block;">
+                    Prosseguir para o Checkout
+                </a>
+                
+                <a href="{{ url_for('produtos') }}" class="btn-voltar-produtos" 
+                    style="background: #6c757d; color: white; padding: 12px 25px; border-radius: 5px; text-decoration: none; font-weight: bold; display: inline-block;">
+                    <i class="fas fa-arrow-left"></i> Continuar Comprando
+                </a>
+            </div>
+
+        {% else %}
+            <div class="aviso-card" style="text-align: center;">
+                <p style="font-size: 1.2em; margin-bottom: 25px;">Seu carrinho está vazio. Adicione alguns produtos!</p>
+                <a href="{{ url_for('produtos') }}" class="btn-voltar-produtos">
+                    Ver Produtos
+                </a>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

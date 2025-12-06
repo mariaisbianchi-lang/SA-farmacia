@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block titulo %}Início{% endblock %}
+
+{% block conteudo %}
+    
+    <div class="info-faixa">
+        <div class="info-item"><i class="fas fa-shipping-fast"></i> Entrega Rápida</div>
+        <div class="info-item"><i class="fas fa-hand-holding-medical"></i> Farmacêutico Online</div>
+        <div class="info-item"><i class="fas fa-credit-card"></i>Atendimento 24h</div>
+        <div class="info-item"><i class="fas fa-truck-moving"></i>Consultas</div>
+    </div>
+
+    <div class="categorias-bf">
+        <div class="circle-oferta">Remédio</div>
+        <div class="circle-oferta">Higiene</div>
+        <div class="circle-oferta">Exame</div>
+        <div class="circle-oferta">Vacina</div>
+    </div>
+
+    <h2 style="color: var(--cor-primaria); margin-bottom: 30px; border-bottom: 2px solid var(--cor-borda-suave); padding-bottom: 10px;"> Produtos em Destaque</h2>
+    
+    <div class="produtos-grid-detalhe" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px;">
+        
+        {% for produto in produtos_destaque %}
+        <div class="produto-card-detalhe">
+            <h3 class="produto-nome">{{ produto.nome }}</h3>
+            <p class="produto-categoria-label">Categoria: <strong>{{ produto.categoria }}</strong></p>
+            
+            {% if produto.validade %}
+                <p class="produto-validade">Validade: {{ produto.validade }}</p>
+            {% endif %}
+            
+            <hr class="card-divisor">
+            
+            <p class="produto-preco">
+                R$ {{ "%.2f"|format(produto.preco) }}
+            </p>
+            
+            <form method="POST" action="{{ url_for('adicionar_ao_carrinho', id_produto=produto.id) }}">
+                <button type="submit" class="btn-adicionar-carrinho">
+                    <i class="fas fa-cart-plus"></i> Adicionar ao Carrinho
+                </button>
+            </form>
+            
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="cta">
+        <a href="{{ url_for('produtos') }}">Ver Todos os Produtos</a>
+    </div>
+
+{% endblock %}

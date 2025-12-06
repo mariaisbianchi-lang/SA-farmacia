@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titulo %}Farmácia SA{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+
+    <header class="top-header">
+        <div class="logo">Farmácia Viva+</div>
+        
+        <nav class="main-nav">
+            <a href="{{ url_for('index') }}">Início</a>
+            <a href="{{ url_for('produtos') }}">Produtos</a>
+            <a href="{{ url_for('medicamentos_controlados') }}">Controlados</a>
+            
+            {% if 'usuario' in session and session['usuario']['tipo'] == 'admin' %}
+                <a href="{{ url_for('admin') }}" style="color: var(--cor-preco);">ADMIN</a>
+            {% endif %}
+            
+        </nav>
+
+        <div class="search-cart">
+            <div class="search-bar">
+                <input type="text" placeholder="Buscar produtos...">
+            </div>
+            
+            <div class="cart-icon">
+                <a href="{{ url_for('carrinho') }}" style="color: white;">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-count">0</span> 
+                </a>
+            </div>
+
+            <div id="mensagem" class="alerta-sucesso" style="
+                display:none;
+                background:#4CAF50;
+                color:white;
+                padding:15px;
+                margin:15px;
+                border-radius:5px;
+                font-weight:600;
+                text-align:center;
+            "></div>
+
+            
+            <div class="user-actions">
+                {% if 'usuario' in session %}
+                    <a href="{{ url_for('logout') }}" style="color: white; font-weight: 600;">Sair</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}" style="color: white; font-weight: 600;">Login</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <div class="conteudo">
+        {% block conteudo %}{% endblock %}
+    </div>
+
+    <div id="categorias-sidebar" class="categorias-sidebar-fundo">
+        <div class="categorias-sidebar-conteudo">
+            <span class="fechar-sidebar" id="fechar-categorias">&times;</span>
+            <div class="sidebar-titulo">
+                <h3>  Categorias de Produtos</h3>
+            </div>
+            
+            <ul class="lista-categorias">
+                {% for cat in categorias %}
+                <li><a href="{{ url_for('produtos') }}?categoria={{ cat }}">{{ cat }}</a></li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    <div id="carrinho-sidebar" class="carrinho-sidebar-fundo">
+        <div class="carrinho-sidebar-conteudo">
+            <span class="fechar-sidebar" id="fechar-sidebar-carrinho">&times;</span>
+            
+            <div id="sidebar-conteudo-dinamico">
+                <div class="sidebar-loading">Carregando itens...</div>
+            </div>
+            
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            const carrinhoSidebar = document.getElementById('carrinho-sidebar');
+            const fecharCarrinhoBtn = document.getElementById('fechar-sidebar-carrinho');
+            const sidebarConteudo = document.getElementById('sidebar-conteudo-dinamico');
+            const cartCountHeader = document.querySelector('.cart-count');
+            
+            
+            const categoriasSidebar = document.getElementById('categorias-sidebar');
+            const fecharCategoriasBtn = document.getElementById('fechar-categorias');
+
+            
+
+            
+            async function abrirESyncCarrinho(totalItens) {
+                carrinhoSidebar.style.display = 'flex';
+                
+                if (totalItens !== undefined) {
+                    cartCountHeader.textContent = totalItens;
+                }
+
+                sidebarConteudo.innerHTML = '<div class="sidebar-loading">Carregando itens...</div>';
+                try {
+                    const response = await fetch("{{ url_for('carrinho_conteudo_ajax') }}");
+                    if (!response.ok) {
+                         throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    const htmlContent = await response.text();
+                    sidebarConteudo.innerHTML = htmlContent;
+
+                } catch (error) {
+                    console.error('Erro ao carregar conteúdo do carrinho:', error);
+                    sidebarConteudo.innerHTML = '<div class="sidebar-erro">Falha ao carregar o carrinho.</div>';
+                }
+            }
+            
+            
+            function abrirSidebarCategorias() {
+                
+                carrinhoSidebar.style.display = 'none'; 
+                categoriasSidebar.style.display = 'flex';
+            }
+            function fecharSidebarCategorias() {
+                categoriasSidebar.style.display = 'none';
+            }
+            
+            
+            const mainNav = document.querySelector('.main-nav');
+            const categoriasLink = document.createElement('a');
+            categoriasLink.href = "#";
+            categoriasLink.textContent = 'Categorias';
+            categoriasLink.onclick = (e) => {
+                e.preventDefault();
+                abrirSidebarCategorias();
+            };
+            
+            mainNav.prepend(categoriasLink);
+
+            
+            document.querySelector('.cart-icon a').addEventListener('click', function(e) {
+                e.preventDefault();
+                const currentCount = parseInt(cartCountHeader.textContent);
+                
+                
+                categoriasSidebar.style.display = 'none'; 
+
+                if (currentCount > 0) {
+                     abrirESyncCarrinho(currentCount);
+                } else {
+                     window.location.href = "{{ url_for('carrinho') }}";
+                }
+            });
+
+            
+            document.querySelectorAll('.btn-adicionar-carrinho').forEach(button => {
+                button.closest('form').addEventListener('submit', async function(e) {
+                    e.preventDefault(); 
+                    
+                    const form = e.target;
+                    const formData = new FormData(form);
+                    
+                    try {
+                        const response = await fetch(form.action, {
+                            method: 'POST',
+                            body: formData,
+                            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                        });
+                        
+                        const data = await response.json();
+                        
+                        if (data.success) {
+                            abrirESyncCarrinho(data.total_itens);
+                        } else {
+                            alert('Erro ao adicionar produto: ' + (data.message || ''));
+                        }
+                    } catch (error) {
+                        console.error('Erro na requisição:', error);
+                        alert('Ocorreu um erro ao conectar ao servidor.');
+                    }
+                });
+            });
+
+            
+            fecharCarrinhoBtn.onclick = () => carrinhoSidebar.style.display = 'none';
+            fecharCategoriasBtn.onclick = fecharSidebarCategorias;
+            
+            
+            window.onclick = function(event) {
+                if (event.target == carrinhoSidebar) {
+                    carrinhoSidebar.style.display = 'none';
+                }
+                if (event.target == categoriasSidebar) {
+                    categoriasSidebar.style.display = 'none';
+                }
+            };
+        });
+
+       
+     /*   async function excluirProduto(id) {
+            /* const response = await fetch('excluir-produto/'+id, { */ //comentando para corrigir o código na linha de baixo
+     /*       const response = await fetch(`{{ url_for('excluir_produto', id=0) }}`.replace("/0", "/" + id), {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            });
+                       
+            const data = await response.json();                        
+            if (data.success) {
+                /*document.reload();*/
+      /*          location.reload();
+     /*       } else {
+                alert(data.message || 'Erro ao excluir produto.');
+            }
+        } 
+
+        */
+
+        async function excluirProduto(id) {
+    const response = await fetch(`{{ url_for('excluir_produto', id=0) }}`.replace("/0", "/" + id), {
+        method: 'POST',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    });
+
+    const data = await response.json();
+
+    if (data.success) {
+        mostrarMensagem("Produto excluído com sucesso!");
+        setTimeout(() => location.reload(), 1500);
+    } else {
+        mostrarMensagem("Erro ao excluir produto: " + data.message, true);
+    }
+}
+
+        function mostrarMensagem(texto, erro=false) {
+            const msg = document.getElementById("mensagem");
+            msg.style.background = erro ? "#e53935" : "#4CAF50"; // vermelho / verde
+            msg.textContent = texto;
+            msg.style.display = "block";
+
+            setTimeout(() => {
+                msg.style.display = "none";
+            }, 3000);
+        }
+
+    </script>
+</body>
+</html>

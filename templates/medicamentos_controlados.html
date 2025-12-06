@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block titulo %}Medicamentos Controlados - Farmácia SA{% endblock %}
+
+{% block conteudo %}
+    <div class="controlados-page">
+        <div class="controlados-header">
+            <i class="fas fa-exclamation-triangle controlados-icone"></i>
+            <h1 class="controlados-titulo">
+                Atenção: Venda de Medicamentos Controlados
+            </h1>
+        </div>
+
+        <div class="controlados-aviso-card">
+            <h2 class="card-subtitulo">
+                Regulamentação e Procedimento de Compra
+            </h2>
+
+            <p class="aviso-texto lead">
+                De acordo com a legislação sanitária brasileira (ANVISA), a venda de medicamentos controlados (como os de Tarja Preta e alguns de Tarja Vermelha) exige a retenção e a validação da receita médica.
+            </p>
+
+            <ul class="aviso-lista">
+                <li><i class="fas fa-file-alt"></i> Você deve APRESENTAR E ENTREGAR A RECEITA ORIGINAL E VÁLIDA, portanto este produto não está disponível para compra pelo site, apenas nas unidades físicas..</li>
+                <li><i class="fas fa-ban"></i> A "Farmácia Viva+" reserva-se ao direito de não efetuar a venda caso a receita esteja fora do prazo de validade, incompleta, ou em desacordo com a RDC vigente.</li>
+            </ul>
+            
+            <div class="aviso-separador"></div>
+            
+            <div class="cta-aviso-rodape">
+                <a href="{{ url_for('produtos') }}" class="btn-voltar-produtos">
+                    <i class="fas fa-arrow-left"></i> Explorar Outros Produtos
+                </a>
+            </div>
+        </div>
+    </div>
+{% endblock %}
